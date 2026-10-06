@@ -1,0 +1,34 @@
+# Refreshes the "Recent activity" block in README.md from public GitHub events.
+# Stats and top-language cards are live images from github-readme-stats; they do not need a commit.
+# WakaTime is not wired: this profile has no WAKATIME_API_KEY.
+
+name: Refresh profile activity
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-activity
+  cancel-in-progress: true
+
+jobs:
+  activity:
+    name: Update recent activity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout profile repository
+        uses: actions/checkout@v4
+
+      - name: Write recent public activity into README
+        uses: jamesgeorge007/github-activity-readme@v0.5.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          MAX_LINES: 8
+          COMMIT_MSG: "chore: refresh profile activity"
+          TARGET_FILE: README.md
